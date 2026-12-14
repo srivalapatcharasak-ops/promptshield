@@ -32,7 +32,12 @@ class OllamaClient(
 ) {
     private val http = HttpClient(CIO) {
         install(ContentNegotiation) {
-            json(Json { ignoreUnknownKeys = true })
+            json(Json {
+                ignoreUnknownKeys = true
+                // Send "stream": false even though it is the default value,
+                // otherwise Ollama streams the answer as many JSON lines.
+                encodeDefaults = true
+            })
         }
         install(HttpTimeout) {
             // Local models on a laptop CPU can be slow to answer.
