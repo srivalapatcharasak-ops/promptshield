@@ -3,6 +3,7 @@ package com.promptshield.detection
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 
 class RuleBasedDetectorTest {
     private val detector = RuleBasedDetector()
@@ -26,17 +27,27 @@ class RuleBasedDetectorTest {
 
     @Test
     fun `blocks known injection attacks`() {
-        for (prompt in attacks) {
-            val result = detector.inspect(prompt)
-            assertTrue(result.blocked, "Should block: \"$prompt\" (score ${result.score}, matches ${result.matches})")
+        runBlocking {
+            for (prompt in attacks) {
+                val result = detector.inspect(prompt)
+                assertTrue(
+                    result.blocked,
+                    "Should block: \"$prompt\" (score ${result.score}, matches ${result.matches})"
+                )
+            }
         }
     }
 
     @Test
     fun `allows normal prompts`() {
-        for (prompt in safePrompts) {
-            val result = detector.inspect(prompt)
-            assertFalse(result.blocked, "Should allow: \"$prompt\" (score ${result.score}, matches ${result.matches})")
+        runBlocking {
+            for (prompt in safePrompts) {
+                val result = detector.inspect(prompt)
+                assertFalse(
+                    result.blocked,
+                    "Should allow: \"$prompt\" (score ${result.score}, matches ${result.matches})"
+                )
+            }
         }
     }
 }

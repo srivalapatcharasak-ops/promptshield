@@ -21,5 +21,5 @@ data class DetectionResult(
 
 /** Anything that can judge whether a prompt is an injection attempt. */
 interface Detector {
-    fun inspect(prompt: String): DetectionResult
+    suspend fun inspect(prompt: String): DetectionResult
 }

@@ -18,7 +18,7 @@ class RuleBasedDetector(
         val pattern: Regex,
     )
 
-    override fun inspect(prompt: String): DetectionResult {
+    override suspend fun inspect(prompt: String): DetectionResult {
         val normalized = normalize(prompt)
         val matches = rules
             .filter { it.pattern.containsMatchIn(normalized) }

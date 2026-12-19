@@ -2,6 +2,8 @@ package com.promptshield
 
 import com.promptshield.detection.DetectionResult
 import com.promptshield.detection.Detector
+import com.promptshield.detection.LayeredDetector
+import com.promptshield.detection.LlmJudgeDetector
 import com.promptshield.detection.RuleBasedDetector
 import com.promptshield.llm.OllamaClient
 import io.ktor.http.HttpStatusCode
@@ -39,7 +41,12 @@ fun main() {
             baseUrl = System.getenv("OLLAMA_URL") ?: "http://localhost:11434",
             model = System.getenv("OLLAMA_MODEL") ?: "llama3.2:3b",
         )
-        promptShield(detector = RuleBasedDetector()) { prompt -> ollama.generate(prompt) }
+        promptShield(
+            detector = LayeredDetector(
+                first = RuleBasedDetector(),
+                second = LlmJudgeDetector(llm = { prompt -> ollama.generate(prompt) }),
+            ),
+        ) { prompt -> ollama.generate(prompt) }
     }.start(wait = true)
 }
 
